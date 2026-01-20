@@ -1,0 +1,49 @@
+name: Artifact demo
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  create_artifact:
+    name: Create and upload artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create sample file
+        run: |
+          echo "Sample artifact content" > sample.txt
+          ls -la
+          echo "Created file content:"
+          cat sample.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-text
+          path: sample.txt
+          if-no-files-found: error
+
+  use_artifact:
+    name: Download and use artifact
+    needs: create_artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sample-text
+          path: .
+
+      - name: Display file content
+        run: |
+          echo "Listing files in workspace:"
+          ls -la
+          echo "File content below:"
+          cat sample.txt
